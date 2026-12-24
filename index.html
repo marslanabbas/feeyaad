@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FeeYaad — Monthly fee tracker with WhatsApp reminders</title>
+  <meta name="description" content="Free monthly fee tracker for tutors, tuition academies and gyms in Pakistan. See who has paid and who hasn't, send polite WhatsApp reminders and receipts in one tap. No signup.">
+  <meta property="og:title" content="FeeYaad — fees ka hisaab, notebook ke baghair">
+  <meta property="og:description" content="Kis ne fees di, kis ki baqi hai, aur ek tap mein WhatsApp reminder. Free, no signup.">
+  <meta name="theme-color" content="#3730a3">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233730a3'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='800' font-size='15' fill='white' text-anchor='middle'%3ERs%3C/text%3E%3Ccircle cx='25' cy='7' r='4' fill='%23fbbf24'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">Rs<i></i></span>
+      <span class="brand-t"><span class="brand-n">Fee<b>Yaad</b></span><span class="brand-s" id="acadName">Fees ka hisaab</span></span>
+    </div>
+    <div class="top-r">
+      <button type="button" class="icon-btn" id="openSettings" aria-label="Settings and backup">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="demoBar" class="demo-bar" hidden>
+    <span><b>Example data</b> chal raha hai. Apna data daalne se pehle saaf karein.</span>
+    <button type="button" class="btn sm light" id="clearDemo">Clear example</button>
+  </div>
+
+  <!-- first visit -->
+  <main id="welcome" class="wrap" hidden>
+    <section class="welcome">
+      <p class="eyebrow">Tutors · academies · gyms · Quran classes</p>
+      <h1>Fees ka hisaab,<br><span>notebook ke baghair.</span></h1>
+      <p class="lede">See who paid this month and who didn't, including old dues. Send a polite WhatsApp reminder in one tap, and a receipt when they pay. Free, no signup, your data stays on your phone.</p>
+      <div class="w-actions">
+        <button type="button" class="btn big" id="start">Shuru karein</button>
+        <button type="button" class="btn big ghost" id="tryDemo">Example dekhein</button>
+      </div>
+      <ul class="w-feats">
+        <li><b>📋</b><span><strong>Kis ki fees baqi?</strong> Har mahine ki list, purane baqaya samet</span></li>
+        <li><b>💬</b><span><strong>1-tap reminder</strong> Tameez wala Roman Urdu message, aap ke account ki detail ke saath</span></li>
+        <li><b>🧾</b><span><strong>Receipt</strong> Fees milte hi WhatsApp par receipt</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- the app -->
+  <main id="app" class="wrap" hidden>
+    <div class="monthbar">
+      <button type="button" class="icon-btn" id="prevMonth" aria-label="Previous month">‹</button>
+      <h2 id="monthLabel" aria-live="polite">Dec 2026</h2>
+      <button type="button" class="icon-btn" id="nextMonth" aria-label="Next month">›</button>
+    </div>
+
+    <section class="hero-card" aria-label="This month">
+      <p class="h-l">Is mahine wasool</p>
+      <p class="h-v"><span id="sCollected">Rs 0</span><small id="sExpected">/ Rs 0</small></p>
+      <div class="bar" role="progressbar" aria-label="Students paid" aria-valuemin="0" aria-valuemax="100" id="sBar"><span id="sBarFill"></span></div>
+      <p class="h-n" id="sRate">0 of 0 students paid</p>
+      <div class="h-chips">
+        <button type="button" class="h-chip" data-filter="paid"><b id="cPaid">0</b> Paid</button>
+        <button type="button" class="h-chip" data-filter="pending"><b id="cPending">0</b> Due</button>
+        <button type="button" class="h-chip late" data-filter="overdue"><b id="cOverdue">0</b> Late</button>
+      </div>
+      <p class="h-out">Kul baqi (purana bhi): <b id="sOutstanding">Rs 0</b></p>
+    </section>
+
+    <div class="actions">
+      <button type="button" class="btn" id="addStudent">+ Student</button>
+      <button type="button" class="btn wa" id="remindAll"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>Reminders</button>
+    </div>
+
+    <div class="tools">
+      <div class="tabs" role="tablist" aria-label="Filter students">
+        <button type="button" role="tab" class="tab" data-filter="all" aria-selected="true">Sab</button>
+        <button type="button" role="tab" class="tab" data-filter="unpaid" aria-selected="false">Baqi</button>
+        <button type="button" role="tab" class="tab" data-filter="overdue" aria-selected="false">Late</button>
+        <button type="button" role="tab" class="tab" data-filter="paid" aria-selected="false">Paid</button>
+      </div>
+      <div class="search-row">
+        <input id="search" type="search" placeholder="Naam ya batch dhoondein" aria-label="Search students">
+        <select id="batchFilter" aria-label="Batch"><option value="">All batches</option></select>
+      </div>
+    </div>
+
+    <ul id="list" class="list" aria-live="polite"></ul>
+    <p id="empty" class="empty" hidden></p>
+  </main>
+
+  <footer class="foot">
+    <p><b>Privacy:</b> everything is saved only in this browser on this device. Nothing is uploaded. Save a backup from Settings now and then, so you don't lose it if the phone is changed or reset.</p>
+    <p>Messages open in your own WhatsApp, and you press Send. FeeYaad never sends anything by itself.</p>
+  </footer>
+
+  <!-- dialogs -->
+  <dialog id="dlgStudent" class="sheet" aria-labelledby="stTitle">
+    <form method="dialog" id="fStudent" novalidate>
+      <div class="sheet-h"><h3 id="stTitle">Naya student</h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
+      <label>Student ka naam<input name="name" maxlength="60" autocomplete="off"></label><p class="err" data-err="name"></p>
+      <label>Parent ka naam <span class="opt">optional</span><input name="parent" maxlength="60" placeholder="Imran sahab" autocomplete="off"></label>
+      <label>Parent ka WhatsApp <span class="opt">for reminders</span><input name="phone" inputmode="tel" placeholder="0300 1234567" autocomplete="off"></label><p class="err" data-err="phone"></p>
+      <div class="two">
+        <label>Mahana fees (Rs)<input name="fee" inputmode="numeric" placeholder="3000"></label>
+        <label>Kis mahine se<input name="start" type="month"></label>
+      </div>
+      <p class="err" data-err="fee"></p><p class="err" data-err="start"></p>
+      <label>Batch / class <span class="opt">optional</span><input name="batch" maxlength="40" list="batches" placeholder="Class 8 · Evening" autocomplete="off"></label>
+      <p class="small" id="feeNote" hidden></p>
+      <div class="sheet-f"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn" id="stSave">Save</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgPay" class="sheet" aria-labelledby="payTitle">
+    <form method="dialog" id="fPay" novalidate>
+      <div class="sheet-h"><h3 id="payTitle">Fees mili</h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
+      <p class="pay-who" id="payWho"></p>
+      <label>Raqam (Rs)<input name="amount" inputmode="numeric"></label><p class="err" data-err="amount"></p>
+      <div class="quick" id="payQuick"></div>
+      <label>Tareekh<input name="date" type="date"></label><p class="err" data-err="date"></p>
+      <fieldset class="methods"><legend>Kaise di?</legend>
+        <label class="m"><input type="radio" name="method" value="cash" checked><span>Cash</span></label>
+        <label class="m"><input type="radio" name="method" value="jazzcash"><span>JazzCash</span></label>
+        <label class="m"><input type="radio" name="method" value="easypaisa"><span>Easypaisa</span></label>
+        <label class="m"><input type="radio" name="method" value="bank"><span>Bank</span></label>
+      </fieldset>
+      <div class="sheet-f"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn ok">✓ Save payment</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgReceipt" class="sheet" aria-labelledby="rcTitle">
+    <div class="sheet-h"><h3 id="rcTitle">Payment save ho gayi</h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="tick" aria-hidden="true">✓</div>
+    <pre class="msg" id="rcText"></pre>
+    <div class="sheet-f col">
+      <a class="btn wa" id="rcSend" target="_blank" rel="noopener">Receipt WhatsApp par bhejein</a>
+      <button type="button" class="btn ghost" id="rcCopy">Copy receipt</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlgDetail" class="sheet" aria-labelledby="dtName">
+    <div class="sheet-h"><h3 id="dtName"></h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div id="dtBody"></div>
+  </dialog>
+
+  <dialog id="dlgQueue" class="sheet" aria-labelledby="qTitle">
+    <div class="sheet-h"><h3 id="qTitle">Reminders</h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <p class="small">Har naam ke saath WhatsApp kholein aur Send dabayein. Bhejne ke baad yahan wapas aa kar agla kholein.</p>
+    <ul id="qList" class="qlist"></ul>
+  </dialog>
+
+  <dialog id="dlgSettings" class="sheet" aria-labelledby="setTitle">
+    <form method="dialog" id="fSettings" novalidate>
+      <div class="sheet-h"><h3 id="setTitle">Aap ki academy</h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
+      <label>Academy / class ka naam<input name="name" maxlength="60" placeholder="Bright Academy"></label>
+      <label>Aap ka naam <span class="opt">message ke aakhir mein</span><input name="teacher" maxlength="60" placeholder="Miss Sana"></label>
+      <label>Fees kahan bhejein? <span class="opt">reminder mein dikhega</span><textarea name="payDetails" rows="2" maxlength="200" placeholder="Easypaisa 0300 1234567 (Sana Ahmed)"></textarea></label>
+      <div class="two">
+        <label>Har mahine fees kis tareekh tak?<input name="dueDay" type="number" min="1" max="28" inputmode="numeric" placeholder="10"></label>
+        <label>Aam fees (Rs) <span class="opt">naye student ke liye</span><input name="defaultFee" inputmode="numeric" placeholder="3000"></label>
+      </div>
+      <div class="sheet-f"><button type="submit" class="btn">Save</button></div>
+      <div class="backup">
+        <h4>Backup</h4>
+        <p class="small" id="lastBackup">Data sirf is phone par hai. Backup file save kar ke rakhein.</p>
+        <div class="row">
+          <button type="button" class="btn ghost sm" id="doBackup">⬇ Backup file</button>
+          <label class="btn ghost sm file">⬆ Restore<input type="file" id="doRestore" accept=".json,application/json"></label>
+          <button type="button" class="btn ghost sm" id="doCsv">CSV (Excel)</button>
+        </div>
+        <button type="button" class="link danger" id="wipe">Sab data mitaa dein</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="batches"></datalist>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
